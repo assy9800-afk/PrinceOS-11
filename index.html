@@ -1,0 +1,275 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PrinceOS 11 - Legendary Edition</title>
+    <style>
+        /* --- DESIGN SYSTEM --- */
+        :root {
+            --taskbar-bg: rgba(20, 20, 20, 0.7);
+            --glass: rgba(255, 255, 255, 0.15);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --accent: #d4af37; /* Gold */
+            --radius: 12px;
+        }
+
+        * { box-sizing: border-box; transition: background 0.3s, transform 0.2s; }
+
+        body {
+            margin: 0; padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            /* REPLACED: Large Crown Background */
+            background: url('https://images.unsplash.com/photo-1590422443831-73934d60965b?q=80&w=2574&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        /* --- DESKTOP --- */
+        .desktop { 
+            padding: 20px; 
+            display: flex; 
+            flex-direction: column; 
+            flex-wrap: wrap; 
+            height: calc(100vh - 50px); 
+            align-content: flex-start; 
+            gap: 15px; 
+        }
+
+        .desktop-icon {
+            width: 90px; text-align: center; cursor: pointer; padding: 10px;
+            border-radius: var(--radius); color: white; 
+            text-shadow: 0 2px 4px rgba(0,0,0,0.7);
+            display: flex; flex-direction: column; align-items: center;
+        }
+        .desktop-icon:hover { background: var(--glass); backdrop-filter: blur(5px); }
+        .desktop-icon img { width: 50px; height: 50px; margin-bottom: 8px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.3)); }
+        .desktop-icon span { font-size: 13px; font-weight: 500; }
+
+        /* --- WINDOWS --- */
+        .window {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: var(--radius);
+            box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+            display: flex; flex-direction: column;
+            overflow: hidden;
+            min-width: 350px; min-height: 250px;
+            border: 1px solid var(--glass-border);
+            animation: bootApp 0.3s cubic-bezier(0.18, 0.89, 0.32, 1.28);
+        }
+
+        @keyframes bootApp { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+
+        .title-bar {
+            background: #f8f8f8; padding: 10px 15px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid #ddd;
+        }
+        .drag-handle { flex-grow: 1; font-size: 13px; font-weight: 600; color: #333; cursor: default; }
+        .win-controls { display: flex; gap: 8px; }
+        .btn { width: 14px; height: 14px; border-radius: 50%; cursor: pointer; }
+        .close { background: #ff5f57; } .max { background: #28c840; } .min { background: #febc2e; }
+
+        .window-content { flex-grow: 1; overflow: auto; background: #fff; }
+
+        /* --- TASKBAR --- */
+        .taskbar {
+            position: absolute; bottom: 0; width: 100%; height: 50px;
+            background: var(--taskbar-bg); backdrop-filter: blur(25px);
+            display: flex; justify-content: center; align-items: center;
+            border-top: 1px solid rgba(255,255,255,0.1); z-index: 10000;
+        }
+
+        .tb-center { display: flex; gap: 8px; height: 100%; align-items: center; }
+        .tb-item {
+            width: 42px; height: 42px; border-radius: 6px;
+            display: flex; justify-content: center; align-items: center;
+            cursor: pointer;
+        }
+        .tb-item:hover { background: rgba(255,255,255,0.15); transform: translateY(-2px); }
+        .tb-item img { width: 28px; height: 28px; }
+
+        .start-btn-logo { border-radius: 4px; }
+
+        .sys-tray { position: absolute; right: 20px; color: white; font-size: 12px; font-weight: 500; text-align: right; }
+
+        /* --- START MENU --- */
+        .start-menu {
+            position: absolute; bottom: 60px; left: 50%; transform: translateX(-50%) translateY(120%);
+            width: 500px; height: 550px; background: rgba(25, 25, 25, 0.85);
+            backdrop-filter: blur(30px); border-radius: 15px; border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.4s cubic-bezier(0.1, 0.9, 0.2, 1); z-index: 9999;
+            padding: 30px; display: flex; flex-direction: column;
+        }
+        .start-menu.active { transform: translateX(-50%) translateY(0); }
+        .start-title { color: white; font-size: 14px; margin-bottom: 20px; font-weight: 600; opacity: 0.8; }
+        
+        .apps-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 15px; }
+        .app { color: white; font-size: 11px; text-align: center; cursor: pointer; padding: 10px; border-radius: 8px; }
+        .app:hover { background: rgba(255,255,255,0.1); }
+        .app img { width: 32px; height: 32px; margin-bottom: 5px; }
+
+        .user-profile {
+            margin-top: auto; padding: 15px; background: rgba(0,0,0,0.2);
+            border-radius: 10px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .profile-info { display: flex; align-items: center; gap: 12px; color: white; font-weight: 600; }
+        .crown-avatar { width: 35px; height: 35px; background: var(--accent); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; }
+
+        /* --- APP SPECIALS --- */
+        .calc-disp { background: #222; color: #0f0; padding: 20px; font-family: monospace; font-size: 24px; text-align: right; }
+        .calc-btns { display: grid; grid-template-columns: repeat(4, 1fr); }
+        .calc-btns button { padding: 15px; border: 1px solid #333; cursor: pointer; background: #eee; }
+        .notepad { width: 100%; height: 100%; padding: 15px; border: none; outline: none; font-size: 16px; }
+        .browser-iframe { width: 100%; height: 100%; border: none; }
+    </style>
+</head>
+<body>
+
+    <div class="desktop">
+        <div class="desktop-icon" onclick="openWindow('browser')">
+            <img src="https://img.icons8.com/fluency/96/000000/crown.png">
+            <span>Prince Browser</span>
+        </div>
+        <div class="desktop-icon" onclick="openWindow('pc')">
+            <img src="https://img.icons8.com/color/96/000000/my-computer--v1.png">
+            <span>This PC</span>
+        </div>
+        <div class="desktop-icon" onclick="openWindow('notepad')">
+            <img src="https://img.icons8.com/color/96/000000/notepad.png">
+            <span>Notepad</span>
+        </div>
+    </div>
+
+    <div class="start-menu" id="startMenu">
+        <div class="start-title">Pinned Apps</div>
+        <div class="apps-grid">
+            <div class="app" onclick="openWindow('browser')"><img src="https://img.icons8.com/fluency/48/000000/crown.png"><br>Browser</div>
+            <div class="app" onclick="openWindow('calc')"><img src="https://img.icons8.com/fluency/48/000000/calculator.png"><br>Calc</div>
+            <div class="app" onclick="openWindow('cam')"><img src="https://img.icons8.com/fluency/48/000000/camera.png"><br>Camera</div>
+            <div class="app" onclick="openWindow('notepad')"><img src="https://img.icons8.com/color/48/000000/notepad.png"><br>Notes</div>
+            <div class="app" onclick="openWindow('code')"><img src="https://img.icons8.com/color/48/000000/visual-studio-code-2019.png"><br>Code</div>
+            <div class="app" onclick="openWindow('files')"><img src="https://img.icons8.com/fluency/48/000000/file-explorer.png"><br>Files</div>
+        </div>
+        
+        <div class="user-profile">
+            <div class="profile-info">
+                <div class="crown-avatar">👑</div>
+                <span>Prince</span>
+            </div>
+            <img src="https://img.icons8.com/ios-glyphs/30/ffffff/shutdown.png" style="width:20px; cursor:pointer;" onclick="location.reload()">
+        </div>
+    </div>
+
+    <div class="taskbar">
+        <div class="tb-center">
+            <div class="tb-item" onclick="toggleStart()">
+                <img src="https://output.googleusercontent.com/image_generation_content/0" class="start-btn-logo" alt="PrinceOS">
+            </div>
+            <div class="tb-item" onclick="openWindow('browser')">
+                <img src="https://img.icons8.com/fluency/48/000000/crown.png" alt="Prince Browser">
+            </div>
+            <div class="tb-item" onclick="openWindow('files')">
+                <img src="https://img.icons8.com/fluency/48/000000/file-explorer.png">
+            </div>
+        </div>
+        <div class="sys-tray">
+            <div id="time">12:00 PM</div>
+            <div id="date">01/02/2026</div>
+        </div>
+    </div>
+
+    <script>
+        let zIndex = 1000;
+
+        // --- TIME ---
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('time').innerText = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('date').innerText = now.toLocaleDateString();
+        }
+        setInterval(updateTime, 1000); updateTime();
+
+        // --- TOGGLE START ---
+        function toggleStart() {
+            document.getElementById('startMenu').classList.toggle('active');
+        }
+
+        // --- WINDOW MANAGER ---
+        function openWindow(type) {
+            document.getElementById('startMenu').classList.remove('active');
+            const id = 'win-' + Date.now();
+            const win = document.createElement('div');
+            win.className = 'window';
+            win.id = id;
+            win.style.left = '20%'; win.style.top = '15%';
+            win.style.zIndex = ++zIndex;
+
+            let title = "App", content = "", icon = "", w="700px", h="450px";
+
+            switch(type) {
+                case 'browser':
+                    title = "Prince Browser"; icon = "👑"; 
+                    content = `<iframe src="https://www.wikipedia.org" class="browser-iframe"></iframe>`;
+                    w="900px"; h="600px"; break;
+                case 'calc':
+                    title = "Calculator"; icon = "🔢";
+                    content = `<div class="calc-disp">0</div><div class="calc-btns">${Array(16).fill('<button>#</button>').join('')}</div>`;
+                    w="300px"; h="400px"; break;
+                case 'notepad':
+                    title = "Notepad"; icon = "📝";
+                    content = `<textarea class="notepad" placeholder="Start typing, Prince..."></textarea>`; break;
+                case 'cam':
+                    title = "Prince Camera"; icon = "📷";
+                    content = `<div style="background:#000; height:100%; display:flex; align-items:center; justify-content:center; color:#fff;">Camera Access Requested...</div>`; break;
+                default:
+                    title = "System Files"; icon = "📁";
+                    content = `<div style="padding:20px;"><h3>Welcome, Prince.</h3><p>Your legendary OS is running perfectly.</p></div>`;
+            }
+
+            win.style.width = w; win.style.height = h;
+            win.innerHTML = `
+                <div class="title-bar" onmousedown="focusWin('${id}')">
+                    <div class="drag-handle" id="${id}-h">${icon} ${title}</div>
+                    <div class="win-controls">
+                        <div class="btn min"></div><div class="btn max"></div>
+                        <div class="btn close" onclick="document.getElementById('${id}').remove()"></div>
+                    </div>
+                </div>
+                <div class="window-content">${content}</div>
+            `;
+            document.body.appendChild(win);
+            makeDraggable(win);
+        }
+
+        function focusWin(id) { document.getElementById(id).style.zIndex = ++zIndex; }
+
+        function makeDraggable(el) {
+            let p1=0, p2=0, p3=0, p4=0;
+            const handle = document.getElementById(el.id + "-h");
+            handle.onmousedown = (e) => {
+                p3 = e.clientX; p4 = e.clientY;
+                document.onmouseup = () => { document.onmouseup = null; document.onmousemove = null; };
+                document.onmousemove = (e) => {
+                    p1 = p3 - e.clientX; p2 = p4 - e.clientY;
+                    p3 = e.clientX; p4 = e.clientY;
+                    el.style.top = (el.offsetTop - p2) + "px";
+                    el.style.left = (el.offsetLeft - p1) + "px";
+                };
+            };
+        }
+
+        // Close start if clicking desktop
+        document.body.onclick = (e) => {
+            if(!e.target.closest('.start-menu') && !e.target.closest('.tb-item')) {
+                document.getElementById('startMenu').classList.remove('active');
+            }
+        }
+    </script>
+</body>
+</html>
+
